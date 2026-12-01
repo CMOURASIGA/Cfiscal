@@ -200,3 +200,60 @@ body:not(.sidebar-collapsed) #appMain{margin-left:228px}
 .impact-result strong{font-size:18px;line-height:1.35}
 .impact-result small{line-height:1.7}
 @media(max-width:700px){.simulation-overview-grid{grid-template-columns:1fr}}
+
+/* CT-026: o CSS global oculta body > main na impressão da ficha de NFS-e.
+   Para os relatórios, reexibir explicitamente o main e apenas a view de relatórios. */
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  body.print-fiscal-report { background: white !important; color: #142536 !important; }
+  body.print-fiscal-report > main#appMain {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  body.print-fiscal-report #view-relatorios {
+    display: block !important;
+    position: static !important;
+    overflow: visible !important;
+  }
+  body.print-fiscal-report .app-view:not(#view-relatorios),
+  body.print-fiscal-report .app-sidebar,
+  body.print-fiscal-report .workspace-header,
+  body.print-fiscal-report #view-relatorios > .page-heading,
+  body.print-fiscal-report #view-relatorios .actions,
+  body.print-fiscal-report #view-relatorios .fiscal-report ~ * {
+    display: none !important;
+  }
+  body.print-fiscal-report #view-relatorios > .sheet,
+  body.print-fiscal-report #view-relatorios .fiscal-report {
+    display: block !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    background: white !important;
+    overflow: visible !important;
+  }
+  body.print-fiscal-report #fiscalReport table {
+    width: 100%;
+    min-width: 0 !important;
+    table-layout: auto;
+    border-collapse: collapse;
+    overflow-wrap: anywhere;
+  }
+  body.print-fiscal-report #fiscalReport td,
+  body.print-fiscal-report #fiscalReport th {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    font-size: 9pt;
+  }
+  body.print-fiscal-report #fiscalReport h2,
+  body.print-fiscal-report #fiscalReport h3,
+  body.print-fiscal-report #fiscalReport .fiscal-result {
+    break-inside: avoid;
+  }
+}
