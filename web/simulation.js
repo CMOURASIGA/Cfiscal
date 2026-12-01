@@ -244,7 +244,11 @@
         make("small",item?.status==="hypothetical"?"Alíquota efetiva: "+item.effectivePct.toLocaleString("pt-BR")+"%. Detalhes na memória técnica.":"Preencha RBT12 e projeção anual."));
       wrap.append(card);
     }
-    overview.replaceChildren(make("h3","Resumo financeiro do estudo"),summary,wrap,
+    const difference=comparison?.III?.status==="hypothetical"&&comparison?.V?.status==="hypothetical"
+      ?make("p","Diferença matemática entre as hipóteses: "+money(Math.abs(comparison.V.monthlyEstimate-comparison.III.monthlyEstimate))+
+        " por mês. Não é economia comprovada nem escolha automática de regime.","sim-difference")
+      :make("p","Diferença entre anexos indisponível até informar RBT12 e receita projetada.");
+    overview.replaceChildren(make("h3","Resumo financeiro do estudo"),summary,wrap,difference,
       make("p","A aplicação de cada anexo depende do enquadramento fiscal e, quando necessário, do Fator R. A diferença entre hipóteses não representa economia garantida.","sim-summary"));
     const resultList=[];
     if(d.receita_12m!==""&&Number.isFinite(Number(d.receita_12m)))resultList.push(row("RBT12 informado","Informado",money(Number(d.receita_12m))+" (valor informado, não homologado no PGDAS-D; "+(windowPeriod?windowPeriod.start+" a "+windowPeriod.end:"período não confirmado")+")."));
