@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse">
+  <infNFSe Id="NFSeExemploSintetico00001">
+    <nNFSe>9001</nNFSe>
+    <emit>
+      <CNPJ>11222333000181</CNPJ>
+      <xNome>EMPRESA FICTICIA DE HOMOLOGACAO LTDA</xNome>
+    </emit>
+    <DPS>
+      <infDPS>
+        <dCompet>2026-11-01</dCompet>
+        <prest>
+          <regTrib>
+            <opSimpNac>3</opSimpNac>
+            <regApTribSN>1</regApTribSN>
+          </regTrib>
+        </prest>
+        <serv>
+          <cServ>
+            <cTribNac>010601</cTribNac>
+            <cNBS>115011000</cNBS>
+            <xDescServ>PRESTACAO FICTICIA DE SERVICOS PARA TESTE DO CFISCAL. SEM VALIDADE FISCAL.</xDescServ>
+          </cServ>
+        </serv>
+        <valores>
+          <vServPrest><vServ>13000.00</vServ></vServPrest>
+        </valores>
+      </infDPS>
+    </DPS>
+  </infNFSe>
+</NFSe>
