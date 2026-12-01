@@ -301,6 +301,27 @@ class Conferencia(unittest.TestCase):
         self.assertIn('href="ajuda.html#roteiro"',main)
         self.assertIn('href="ajuda.html#simulacao"',main)
 
+    def test_regressoes_homologacao_ct014_ct019_ct026_ct033(self):
+        js=self.call("/fiscal-workspace.js").decode()
+        css=self.call("/style.css").decode()
+        sim=self.call("/simulation.js").decode()
+        html=self.call("/").decode()
+        self.assertIn("impactClientId===clientId&&latestImpact",js)
+        self.assertIn("reportClientId!==selected()",js)
+        self.assertIn("notas:notesInReport",js)
+        self.assertIn("numero:String(n.number",js)
+        self.assertIn("competencia:String(n.date",js)
+        self.assertIn("diagnostico:String(n.diagnostico",js)
+        self.assertIn('input.addEventListener("input"',js)
+        self.assertIn('clearImpactView();',js)
+        self.assertIn('invalidateReports();',js)
+        self.assertIn('++reportRequestId',js)
+        self.assertIn('document.body.classList.add("print-fiscal-report")',js)
+        self.assertIn('body.print-fiscal-report > main#appMain',css)
+        self.assertIn('display: block !important',css)
+        self.assertIn("Diferença matemática entre as hipóteses:",sim)
+        self.assertIn('id="reportPrint"',html)
+
     def test_impacto_e_simulacao_reestruturados(self):
         html=self.call("/").decode()
         for field in ("simulationOverview","taxMemory","simulationNextImpact",
