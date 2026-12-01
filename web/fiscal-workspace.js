@@ -117,24 +117,49 @@
   }
   async function impact(event){
     if(event)event.preventDefault();
-    const host=$("impactResults");host.replaceChildren();
-    const p=await profile();const s=scenario(p);
-    const costs=$("impactForm").elements.cost.value,margin=$("impactForm").elements.margin.value;
+    const host=$("impactResults"),revenueHost=$("impactRevenue"),warning=$("impactWarnings");
+    host.replaceChildren();revenueHost.replaceChildren();warning.hidden=true;warning.replaceChildren();
+    const p=await profile(),s=scenario(p);
+    const revenueRaw=p?.receita_prevista_2027;
+    const revenue=revenueRaw===null||revenueRaw===undefined||revenueRaw===""?null:Number(revenueRaw)/12;
+    const headline=create("div",undefined,"fiscal-stat");
+    headline.append(create("small","Receita mensal projetada, importada da Simulação Tributária"),
+      create("strong",revenue===null?"Ainda não informada":brl(revenue)),
+      create("small","Este valor representa faturamento, não custos. Altere na Simulação Tributária."));
+    revenueHost.append(headline);
     if(!s||s.III.status!=="hypothetical"||s.V.status!=="hypothetical"){
-      host.append(create("p","Preencha a receita projetada e o RBT12 na Simulação Tributária."));return;
+      host.append(create("p","Informe RBT12 e projeção anual na Simulação Tributária. Depois retorne para analisar custos e margens."));
+      return;
     }
-    if(costs===""||margin===""){host.append(create("p","Informe custos mensais e margem desejada para calcular preços-alvo."));return;}
+    const costs=$("impactForm").elements.cost.value,margin=$("impactForm").elements.margin.value;
+    if(costs===""||margin===""){
+      host.append(create("p","Preencha custos mensais e margem desejada. Os valores só serão utilizados para análise de sensibilidade, sem alterar dados fiscais."));
+      return;
+    }
     const cost=Number(costs),target=Number(margin)/100;
-    if(!Number.isFinite(cost)||cost<0||!Number.isFinite(target)||target<0||target>=.95){host.append(create("p","Informe custos válidos e margem entre 0% e 94,9%."));return;}
-    latestImpact={custos:cost,margem:target*100,cenarios:{}};
-    for(const key of ["III","V"]){
-      const r=s[key],rate=r.effectivePct/100,denom=1-target-rate;
-      if(denom<=0){host.append(create("p","Margem + alíquota excedem 100% no Anexo "+key+"."));continue;}
-      const price=Math.round(cost/denom*100)/100;
-      const card=create("div",undefined,"fiscal-stat");card.append(create("small","Preço-alvo ilustrativo | Anexo "+key),create("strong",brl(price)),create("small","Receita atual simulada "+brl(r.monthlyRevenue)+" | Imposto "+brl(r.monthlyEstimate)));
-      host.append(card);latestImpact.cenarios[key]={preco:price,imposto:r.monthlyEstimate};
+    if(!Number.isFinite(cost)||cost<0||!Number.isFinite(target)||target<0||target>=.95){
+      host.append(create("p","Informe custos válidos e margem entre 0% e 94,9%."));
+      return;
     }
-    host.append(create("p","Esses preços não incluem tributos fora do DAS, elasticidade de demanda ou regras de crédito. É uma análise de sensibilidade, não proposta comercial automática."));
+    if(cost>=revenue){
+      warning.hidden=false;
+      warning.append(create("p","Atenção: os custos informados são iguais ou superiores à receita mensal projetada. Confirme se você não copiou o faturamento para o campo de custos. O cálculo abaixo considera os valores exatamente como digitados."));
+    }
+    latestImpact={receita_mensal:revenue,custos:cost,margem_desejada:target*100,cenarios:{}};
+    for(const key of ["III","V"]){
+      const r=s[key],result=window.CFiscalFinanceEngine.calculate({revenue,cost,margin:target,rate:r.effectivePct/100});
+      if(result.status!=="ok")continue;
+      const card=create("section",undefined,"fiscal-stat impact-result");
+      card.append(create("small","Anexo "+key+" | hipótese tributária"),
+        create("strong","Resultado mensal: "+brl(result.profit)),
+        create("small","Tributo hipotético: "+brl(result.estimatedTax)),
+        create("small","Margem estimada: "+(result.actualMargin===null?"Indisponível":percent(result.actualMargin))),
+        create("small","Preço-alvo para "+percent(target*100)+" de margem: "+(result.targetPrice===null?"Inviável com estas premissas":brl(result.targetPrice))),
+        create("small","Receita atual projetada: "+brl(revenue)+" | custos: "+brl(cost)));
+      host.append(card);
+      latestImpact.cenarios[key]={preco:result.targetPrice,imposto:result.estimatedTax,lucro:result.profit,margem:result.actualMargin};
+    }
+    host.append(create("p","Resultados exploratórios: as diferenças decorrem de hipóteses de anexos que podem não se aplicar à empresa. Não é uma indicação de imposto devido nem de preço recomendado."));
   }
   const DEADLINES=[
     {date:"2026-10-15",name:"Solicitação de ingresso no Simples Nacional para 2027",url:"https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/setembro/simples-nacional-2027-entenda-os-novos-prazos-e-faca-sua-escolha-com-consciencia-e-tranquilidade"},
@@ -215,6 +240,7 @@
   }
   $("auditRefresh").onclick=audit;$("accountingRefresh").onclick=accountant;
   $("impactForm").onsubmit=impact;
+  $("impactNextReport").onclick=()=>window.CFiscalNavigate?.("relatorios");
   $("agendaForm").onsubmit=e=>{
     e.preventDefault();if(!selected()){alert("Selecione um cliente antes de cadastrar tarefas.");return;}
     const form=e.target,title=form.elements.title.value.trim(),due=form.elements.due.value;
