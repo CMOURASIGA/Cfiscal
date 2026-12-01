@@ -226,9 +226,26 @@
   }
   function renderResults(){
     const d=values(),fr=factor(d),box=$("simulationResults"),windowPeriod=referenceWindow(d.competencia_referencia);
-    renderIllustrations(d);
     renderTaxMemory(d);
     renderInterpretation(d);
+    const overview=$("simulationOverview"),annual=d.receita_prevista_2027!==""?Number(d.receita_prevista_2027):null;
+    const comparison=window.CFiscalTaxEngine?.compare({
+      rbt12:d.receita_12m,monthlyRevenue:annual===null?null:annual/12,
+      competence:d.competencia_referencia||"2027-01",
+      factorRApplicable:d.atividade_fator_r==="sim"?true:null,payroll12:d.folha_12m
+    });
+    const summary=make("p",annual===null?"Informe o faturamento projetado para visualizar o resumo.":"Receita mensal projetada: "+money(annual/12)+" | Receita anual: "+money(annual)+".");
+    const wrap=make("div",undefined,"simulation-overview-grid");
+    for(const key of ["III","V"]){
+      const card=make("section",undefined,"fiscal-stat");
+      const item=comparison?.[key];
+      card.append(make("small","Anexo "+key+" | hipótese não homologada"),
+        make("strong",item?.status==="hypothetical"?money(item.monthlyEstimate)+"/mês":"Ainda não calculável"),
+        make("small",item?.status==="hypothetical"?"Alíquota efetiva: "+item.effectivePct.toLocaleString("pt-BR")+"%. Detalhes na memória técnica.":"Preencha RBT12 e projeção anual."));
+      wrap.append(card);
+    }
+    overview.replaceChildren(make("h3","Resumo financeiro do estudo"),summary,wrap,
+      make("p","A aplicação de cada anexo depende do enquadramento fiscal e, quando necessário, do Fator R. A diferença entre hipóteses não representa economia garantida.","sim-summary"));
     const resultList=[];
     if(d.receita_12m!==""&&Number.isFinite(Number(d.receita_12m)))resultList.push(row("RBT12 informado","Informado",money(Number(d.receita_12m))+" (valor informado, não homologado no PGDAS-D; "+(windowPeriod?windowPeriod.start+" a "+windowPeriod.end:"período não confirmado")+")."));
     if(d.receita_prevista_2027!==""&&Number.isFinite(Number(d.receita_prevista_2027)))resultList.push(row("Projeção de faturamento para 2027","Informado",money(Number(d.receita_prevista_2027))+" anual. Média mensal equivalente: "+money(Number(d.receita_prevista_2027)/12)+"."));
@@ -241,7 +258,7 @@
     box.append(footer);
     cards.replaceChildren(...scenarios.map(([name,description])=>{
       const item=make("section",undefined,"scenario-card");
-      item.append(make("h3",name),make("p",description),make("small","Tributos estimados: não calculados. Situação: avaliação pendente."));
+      item.append(make("h3",name),make("p",description),make("small",name==="Simples Nacional"?"Estimativas condicionadas disponíveis acima; DAS efetivo pendente.":"Cálculo integral pendente: dados e regras adicionais necessários."));
       return item;
     }));
   }
@@ -327,6 +344,7 @@
     info.textContent="Exemplo aplicado. A receita projetada é R$ 156 mil. O RBT12 segue em branco até confirmação das receitas de dezembro/2025 a novembro/2026.";
     renderProgress();renderDiagnosis();renderResults();factorPreview();
   };
+  $("simulationNextImpact").onclick=()=>{if(typeof window.CFiscalNavigate==="function")window.CFiscalNavigate("impacto");else location.hash="#impacto";};
   $("simulationReload").onclick=load;
   $("clientSelect").addEventListener("change",()=>{showStep("dados");load();});
   load();
