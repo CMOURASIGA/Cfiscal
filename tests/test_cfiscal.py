@@ -301,6 +301,22 @@ class Conferencia(unittest.TestCase):
         self.assertIn('href="ajuda.html#roteiro"',main)
         self.assertIn('href="ajuda.html#simulacao"',main)
 
+    def test_impacto_e_simulacao_reestruturados(self):
+        html=self.call("/").decode()
+        for field in ("simulationOverview","taxMemory","simulationNextImpact",
+                      "impactRevenue","impactWarnings","impactResults","impactNextReport"):
+            self.assertIn('id="'+field+'"',html)
+        self.assertIn("Entenda como calculamos (memória técnica)",html)
+        self.assertNotIn('id="preliminaryExamples"',html)
+        self.assertIn('src="finance-engine.js"',html)
+        js=self.call("/fiscal-workspace.js").decode()
+        self.assertIn('window.CFiscalFinanceEngine.calculate',js)
+        self.assertIn('cost>=revenue',js)
+        sim=self.call("/simulation.js").decode()
+        self.assertIn('renderTaxMemory(d)',sim)
+        self.assertNotIn('renderIllustrations(d);',sim)
+        self.assertIn('window.CFiscalNavigate("impacto")',sim)
+
     def test_modulos_cfiscal_produto_e_motor_versionado(self):
         html=self.call("/").decode()
         for view in ("auditoria","contador","impacto","agenda","relatorios"):
