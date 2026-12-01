@@ -78,7 +78,20 @@
       if(!companies.length)host.append(create("p","Cadastre empresas para iniciar a carteira do contador."));
     }catch(e){host.textContent=e.message;}
   }
-  let latestImpact=null,reportMode="empresario",latestReport=null;
+  let latestImpact=null,impactClientId=null,reportMode="empresario",latestReport=null,reportClientId=null,reportRequestId=0;
+  function invalidateReports(){
+    latestReport=null;reportClientId=null;
+    const host=$("fiscalReport");
+    host.replaceChildren(create("p","Selecione o tipo de relatório para gerar uma análise atualizada da empresa ativa."));
+  }
+  function clearImpactView(){
+    latestImpact=null;impactClientId=null;
+    $("impactResults").replaceChildren();
+    $("impactWarnings").hidden=true;
+    $("impactWarnings").replaceChildren();
+    $("impactRevenue").replaceChildren();
+    $("impactForm").reset();
+  }
   async function profile(){
     if(!selected())return null;
     const payload=await api("simulacoes/perfil?cliente="+encodeURIComponent(selected()));
@@ -119,7 +132,10 @@
     if(event)event.preventDefault();
     const host=$("impactResults"),revenueHost=$("impactRevenue"),warning=$("impactWarnings");
     host.replaceChildren();revenueHost.replaceChildren();warning.hidden=true;warning.replaceChildren();
-    const p=await profile(),s=scenario(p);
+    const clientId=selected();
+    const p=await profile();
+    if(clientId!==selected())return;
+    const s=scenario(p);
     const revenueRaw=p?.receita_prevista_2027;
     const revenue=revenueRaw===null||revenueRaw===undefined||revenueRaw===""?null:Number(revenueRaw)/12;
     const headline=create("div",undefined,"fiscal-stat");
@@ -146,6 +162,8 @@
       warning.append(create("p","Atenção: os custos informados são iguais ou superiores à receita mensal projetada. Confirme se você não copiou o faturamento para o campo de custos. O cálculo abaixo considera os valores exatamente como digitados."));
     }
     latestImpact={receita_mensal:revenue,custos:cost,margem_desejada:target*100,cenarios:{}};
+    impactClientId=clientId;
+    invalidateReports();
     for(const key of ["III","V"]){
       const r=s[key],result=window.CFiscalFinanceEngine.calculate({revenue,cost,margin:target,rate:r.effectivePct/100});
       if(result.status!=="ok")continue;
@@ -189,42 +207,68 @@
     }
   }
   async function report(mode=reportMode){
-    reportMode=mode;const host=$("fiscalReport");host.replaceChildren();
-    if(!selected()){host.textContent="Selecione uma empresa para gerar relatório.";return;}
+    reportMode=mode;
+    const host=$("fiscalReport"),clientId=selected(),requestId=++reportRequestId;
+    latestReport=null;reportClientId=null;
+    host.replaceChildren(create("p","Gerando relatório para a empresa selecionada..."));
+    if(!clientId){host.textContent="Selecione uma empresa para gerar relatório.";return;}
     try{
-      const [notes,p]=await Promise.all([api("notas?cliente="+encodeURIComponent(selected())),profile()]);
-      const s=scenario(p),risk=notes.map(problem);
+      const [notes,profileResponse]=await Promise.all([
+        api("notas?cliente="+encodeURIComponent(clientId)),
+        api("simulacoes/perfil?cliente="+encodeURIComponent(clientId))
+      ]);
+      if(clientId!==selected()||requestId!==reportRequestId)return;
+      const p=profileResponse.dados||null,s=scenario(p),risk=notes.map(problem);
+      const notesInReport=notes.map(n=>({
+        numero:String(n.number||""),competencia:String(n.date||""),
+        conferencia:String(n.status||""),diagnostico:String(n.diagnostico?.titulo||"Revisão necessária"),
+        gravidade:problem(n).label
+      }));
       const data={
-        tipo:mode,empresa:currentClientName(),gerado_em:new Date().toISOString(),
-        documentos:notes.length,divergencias:risk.filter(r=>r.risk===3).length,
+        versao_relatorio:2,cliente_id:clientId,tipo:mode,
+        empresa:currentClientName(),gerado_em:new Date().toISOString(),
+        documentos:notes.length,notas:notesInReport,
+        divergencias:risk.filter(r=>r.risk===3).length,
         revisoes:risk.filter(r=>r.risk===2).length,
-        rbt12_informado:p?.receita_12m??null,projecao_anual_informada:p?.receita_prevista_2027??null,
-        calculo_condicionado:s?.III?.status==="hypothetical"&&s?.V?.status==="hypothetical"?{
-          III:s.III,V:s.V
-        }:null,impacto:latestImpact,
-        conformidade:"Não verificada",origem:"Dados locais e hipóteses do CFiscal. Não é documento fiscal oficial."
+        rbt12_informado:p?.receita_12m??null,
+        projecao_anual_informada:p?.receita_prevista_2027??null,
+        calculo_condicionado:s?.III?.status==="hypothetical"&&s?.V?.status==="hypothetical"?{III:s.III,V:s.V}:null,
+        impacto:impactClientId===clientId&&latestImpact?structuredClone(latestImpact):null,
+        conformidade:"Não verificada",
+        origem:"Dados locais e hipóteses do CFiscal. Não é documento fiscal oficial."
       };
-      latestReport=data;
-      host.append(create("h2","Relatório "+(mode==="contador"?"técnico para o contador":"executivo para o empresário")),
+      host.replaceChildren(
+        create("h2","Relatório "+(mode==="contador"?"técnico para o contador":"executivo para o empresário")),
         create("p",data.empresa),
-        create("p","Emitido em "+new Date().toLocaleString("pt-BR")+". Dados extraídos da instalação atual; não há consulta ao PGDAS-D."),
-        create("p","NFS-e importadas: "+notes.length+" | divergências: "+data.divergencias+" | outras revisões: "+data.revisoes),
+        create("p","Emitido em "+new Date(data.gerado_em).toLocaleString("pt-BR")+". Dados extraídos da instalação atual; não há consulta ao PGDAS-D."),
+        create("p","NFS-e importadas: "+data.documentos+" | divergências: "+data.divergencias+" | outras revisões: "+data.revisoes),
         create("p","RBT12 informado: "+(p?.receita_12m?brl(p.receita_12m):"não informado")+
-          " | projeção anual: "+(p?.receita_prevista_2027?brl(p.receita_prevista_2027):"não informada")));
+          " | projeção anual: "+(p?.receita_prevista_2027?brl(p.receita_prevista_2027):"não informada"))
+      );
       scenarioBlock(p,host);
+      if(data.impacto){
+        host.append(create("h3","Impacto financeiro ilustrativo"),
+          create("p","Receita: "+brl(data.impacto.receita_mensal)+
+            " | custos: "+brl(data.impacto.custos)+
+            " | margem desejada: "+percent(data.impacto.margem_desejada)));
+      }
       if(mode==="contador"){
         host.append(create("h3","Rastreabilidade dos documentos"));
-        host.append(rows(["Nota","Competência","Conferência","Diagnóstico"],notes.map(n=>[
-          n.number,n.date,n.status,n.diagnostico?.titulo||"Revisão necessária"
+        host.append(rows(["Nota","Competência","Conferência","Diagnóstico"],notesInReport.map(n=>[
+          n.numero,n.competencia,n.conferencia,n.diagnostico
         ])));
       }else{
         host.append(create("p","Para tomada de decisão: confirmar atividade, RBT12 e folha elegível. Os valores dos anexos são cenários de referência, não economia comprovada."));
       }
       host.append(create("p","Documento não substitui apuração oficial ou parecer profissional. Validações XSD, assinatura, autorização e IBS/CBS regular não realizadas.","fiscal-disclaimer"));
-    }catch(e){host.textContent=e.message;}
+      latestReport=data;reportClientId=clientId;
+    }catch(e){
+      if(requestId!==reportRequestId)return;
+      latestReport=null;reportClientId=null;host.textContent=e.message;
+    }
   }
   function downloadReport(){
-    if(!latestReport){$("fiscalReport").textContent="Gere um relatório primeiro.";return;}
+    if(!latestReport||reportClientId!==selected()){$("fiscalReport").textContent="Gere novamente o relatório da empresa ativa antes de exportar.";return;}
     const json=JSON.stringify(latestReport,null,2);
     const uri=URL.createObjectURL(new Blob([json],{type:"application/json"}));
     const a=create("a");a.href=uri;a.download="CFiscal-relatorio-"+reportMode+".json";a.click();
@@ -240,6 +284,14 @@
   }
   $("auditRefresh").onclick=audit;$("accountingRefresh").onclick=accountant;
   $("impactForm").onsubmit=impact;
+  for(const input of $("impactForm").querySelectorAll("input")){
+    input.addEventListener("input",()=>{
+      $("impactResults").replaceChildren(create("p","Dados alterados. Calcule novamente para atualizar os resultados."));
+      $("impactWarnings").hidden=true;$("impactWarnings").replaceChildren();
+      latestImpact=null;impactClientId=null;
+      invalidateReports();
+    });
+  }
   $("impactNextReport").onclick=()=>window.CFiscalNavigate?.("relatorios");
   $("agendaForm").onsubmit=e=>{
     e.preventDefault();if(!selected()){alert("Selecione um cliente antes de cadastrar tarefas.");return;}
@@ -250,10 +302,22 @@
   };
   $("reportBusiness").onclick=()=>report("empresario");
   $("reportAccountant").onclick=()=>report("contador");
-  $("reportPrint").onclick=()=>{if(location.hash!=="#relatorios")window.CFiscalNavigate?.("relatorios");window.print();};
+  $("reportPrint").onclick=()=>{
+    if(!latestReport||reportClientId!==selected()||!$("fiscalReport").querySelector("h2")){
+      alert("Gere o relatório da empresa ativa antes de imprimir.");return;
+    }
+    document.body.classList.add("print-fiscal-report");
+    window.print();
+  };
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiscal-report"));
   $("reportJson").onclick=downloadReport;
   window.addEventListener("hashchange",()=>loadView().catch(console.error));
-  $("clientSelect").addEventListener("change",()=>loadView().catch(console.error));
+  $("clientSelect").addEventListener("change",()=>{
+    ++reportRequestId;
+    clearImpactView();
+    invalidateReports();
+    loadView().catch(console.error);
+  });
   if(["auditoria","contador","agenda","relatorios","impacto"].includes(location.hash.slice(1)))
     setTimeout(()=>loadView().catch(console.error),100);
 })();
