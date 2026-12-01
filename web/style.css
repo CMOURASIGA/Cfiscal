@@ -188,3 +188,15 @@ body:not(.sidebar-collapsed) #appMain{margin-left:228px}
 .document-next-actions button{flex:1 1 auto;padding:9px 11px;font-size:12px;min-height:38px;border-radius:7px;white-space:normal}
 .document-next-actions button.primary{background:#003b73;color:#fff}
 @media(max-width:650px){.document-next-actions button{flex:1 1 100%}}
+
+/* Estudo em resumo, memória técnica opcional */
+.simulation-overview{padding:16px;border:1px solid #c2d8e8;border-radius:10px;background:#f4f9fc;margin:14px 0}
+.simulation-overview h3{font-size:17px;margin:0 0 9px}
+.simulation-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.tax-memory-details{border:1px solid #d3e2ed;border-radius:10px;margin:12px 0 18px;background:white}
+.tax-memory-details summary{cursor:pointer;padding:14px 17px;font-size:13px;font-weight:700;color:#144b74}
+.tax-memory-details[open] summary{border-bottom:1px solid #d3e2ed}
+.tax-memory-details .tax-memory{margin:10px}
+.impact-result strong{font-size:18px;line-height:1.35}
+.impact-result small{line-height:1.7}
+@media(max-width:700px){.simulation-overview-grid{grid-template-columns:1fr}}
