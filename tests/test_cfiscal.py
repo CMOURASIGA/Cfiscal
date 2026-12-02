@@ -333,6 +333,17 @@ class Conferencia(unittest.TestCase):
         self.assertIn("Diferença matemática entre as hipóteses:",sim)
         self.assertIn('id="reportPrint"',html)
 
+    def test_plano_comercial_pre_lancamento_e_rastreabilidade_normativa(self):
+        oferta=self.call("/oferta.html").decode()
+        self.assertIn("R$ 100,00",oferta)
+        self.assertIn("Compras ainda indisponíveis",oferta)
+        self.assertIn("múltiplas empresas",oferta)
+        self.assertIn('src="commercial-plan.js"',oferta)
+        js=self.call("/fiscal-workspace.js").decode()
+        self.assertIn("referencia_normativa",js)
+        self.assertIn("ultima_verificacao",js)
+        self.assertIn("versao_motor",js)
+
     def test_impacto_e_simulacao_reestruturados(self):
         html=self.call("/").decode()
         for field in ("simulationOverview","taxMemory","simulationNextImpact",
