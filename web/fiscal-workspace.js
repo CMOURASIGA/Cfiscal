@@ -234,6 +234,13 @@
         projecao_anual_informada:p?.receita_prevista_2027??null,
         calculo_condicionado:s?.III?.status==="hypothetical"&&s?.V?.status==="hypothetical"?{III:s.III,V:s.V}:null,
         impacto:impactClientId===clientId&&latestImpact?structuredClone(latestImpact):null,
+        referencia_normativa:{
+          versao_motor:window.CFiscalTaxEngine?.RULES?.id||"indisponível",
+          ultima_verificacao:window.CFiscalTaxEngine?.RULES?.verified||null,
+          competencia:p?.competencia_referencia||null,
+          fontes:window.CFiscalTaxEngine?.RULES?.sources||null,
+          aviso:"Mudanças legais, normativas, interpretativas e de layout fiscal podem alterar resultados após a data de referência. Não constitui apuração oficial."
+        },
         conformidade:"Não verificada",
         origem:"Dados locais e hipóteses do CFiscal. Não é documento fiscal oficial."
       };
@@ -265,7 +272,12 @@
       }else{
         host.append(create("p","Para tomada de decisão: confirmar atividade, RBT12 e folha elegível. Os valores dos anexos são cenários de referência, não economia comprovada."));
       }
-      host.append(create("p","Documento não substitui apuração oficial ou parecer profissional. Validações XSD, assinatura, autorização e IBS/CBS regular não realizadas.","fiscal-disclaimer"));
+      host.append(create("h3","Referência das regras e limitações"),
+        create("p","Motor: "+data.referencia_normativa.versao_motor+
+          " | última verificação registrada: "+(data.referencia_normativa.ultima_verificacao||"não informada")+
+          " | competência: "+(data.referencia_normativa.competencia||"não informada")),
+        create("p",data.referencia_normativa.aviso,"fiscal-disclaimer"),
+        create("p","Documento não substitui apuração oficial ou parecer profissional. Validações XSD, assinatura, autorização e IBS/CBS regular não realizadas.","fiscal-disclaimer"));
       latestReport=data;reportClientId=clientId;
     }catch(e){
       if(requestId!==reportRequestId)return;
