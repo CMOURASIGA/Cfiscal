@@ -254,9 +254,14 @@
       }
       if(mode==="contador"){
         host.append(create("h3","Rastreabilidade dos documentos"));
-        host.append(rows(["Nota","Competência","Conferência","Diagnóstico"],notesInReport.map(n=>[
+        const tableRegion=create("div",undefined,"report-table-scroll");
+        tableRegion.setAttribute("role","region");
+        tableRegion.setAttribute("aria-label","Rastreabilidade dos documentos. Deslize horizontalmente para ver as demais colunas.");
+        tableRegion.setAttribute("tabindex","0");
+        tableRegion.append(rows(["Nota","Competência","Conferência","Diagnóstico"],notesInReport.map(n=>[
           n.numero,n.competencia,n.conferencia,n.diagnostico
         ])));
+        host.append(tableRegion);
       }else{
         host.append(create("p","Para tomada de decisão: confirmar atividade, RBT12 e folha elegível. Os valores dos anexos são cenários de referência, não economia comprovada."));
       }
