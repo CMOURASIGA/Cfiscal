@@ -42,6 +42,7 @@ jobs:
           node --check web/fiscal-workspace.js
           node --check web/finance-engine.js
           node --check web/help.js
+          node --check web/commercial-plan.js
           node --check web/componentes/consult-tabs.js
       - name: Testar exemplos financeiros
-        run: node --test tests/preliminary.test.js tests/browser-store.test.js tests/tax-engine.test.js tests/finance-engine.test.js
+        run: node --test tests/preliminary.test.js tests/browser-store.test.js tests/tax-engine.test.js tests/finance-engine.test.js tests/commercial-plan.test.js
