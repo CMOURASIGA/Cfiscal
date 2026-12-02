@@ -301,6 +301,17 @@ class Conferencia(unittest.TestCase):
         self.assertIn('href="ajuda.html#roteiro"',main)
         self.assertIn('href="ajuda.html#simulacao"',main)
 
+    def test_rt019_tabela_contida_no_mobile_e_pdf_preservado(self):
+        js=self.call("/fiscal-workspace.js").decode()
+        css=self.call("/style.css").decode()
+        self.assertIn('const tableRegion=create("div",undefined,"report-table-scroll")',js)
+        self.assertIn('tableRegion.setAttribute("tabindex","0")',js)
+        self.assertIn('host.append(tableRegion)',js)
+        self.assertIn('#fiscalReport .report-table-scroll {',css)
+        self.assertIn('overflow-x: auto;',css)
+        self.assertIn('body.print-fiscal-report #fiscalReport .report-table-scroll table',css)
+        self.assertIn('min-width: 0 !important;',css)
+
     def test_regressoes_homologacao_ct014_ct019_ct026_ct033(self):
         js=self.call("/fiscal-workspace.js").decode()
         css=self.call("/style.css").decode()
