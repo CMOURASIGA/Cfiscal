@@ -5,7 +5,7 @@ Data: 02/12/2026 | Situação: PROPOSTA TÉCNICA, não publicada | MVP funcional
 - Produto vendido: acesso temporário de **7 dias corridos** ao CFiscal para simular cenários do exercício seguinte, importar NFS-e e gerar relatórios com premissas, memória de cálculo, data, versão das regras e ressalvas.
 - Empresa, login, licença, pagamento e aceite de termos ficam no plano de controle do Access Management Service, que já usa Supabase. Dados fiscais e financeiros de uso permanecem **somente no localStorage** no navegador da pessoa.
 - Cada compra concede uma janela de 168 horas após a confirmação do pagamento + aceite dos termos, segundo uma política de início a ser fechada antes do lançamento. Renovação SOMENTE mediante nova compra, sem renovação automática.
-- Preço em BRL, quantidade de CNPJs licenciados e canal de suporte: **a definir**. Não anunciar nem cobrar antes da aprovação explícita do preço e das credenciais.
+- **Preço definido: R$ 100,00 por compra avulsa**. Escopo: consulta de **múltiplas empresas/CNPJs** por um usuário nominal no mesmo navegador, sem limite artificial de CNPJs na oferta inicial. Canal de suporte a definir. Não anunciar nem cobrar antes da aprovação explícita do preço e das credenciais.
 - Produto não é consultoria, parecer fiscal, apuração oficial, garantia de economia ou promessa de atualização normativa em tempo real.
 
 ## Decisão de checkout
@@ -87,8 +87,8 @@ API pública não expõe token MP, chave de Drive ou service role de Supabase.
 - E2E em Chromium/Firefox, desktop/390 px, PDF A4, JSON, expiração, cancelamento e reteste de isolamento.
 
 ## Decisões pendentes
-1. Preço (R$), prazo exato de início (após pagamento ou após aceite, o posterior), quantidade de empresas/CNPJs e usuários permitidos.
-2. Nome comercial e vendedor/conta Mercado Pago; ambiente sandbox e credenciais configuradas por quem controla a conta.
-3. Caminho/ID da pasta privada no Google Drive; credencial/identidade com escrita e política de retenção.
+1. **Decidido:** R$100,00/7 dias, múltiplas empresas em um navegador, um usuário nominal por licença. **Pendente:** marco exato de início (recomendação: após os dois eventos, pagamento confirmado e aceite válido).
+2. Conta Mercado Pago já existe; criar uma **aplicação Checkout Pro** e configurar as credenciais de TESTE no ambiente seguro do Access, sem compartilhá-las pelo chat. Nome comercial/conta vendedora específicos a confirmar.
+3. Caminho/ID da pasta privada no Google Drive (será informado posteriormente); credencial/identidade com escrita e política de retenção.
 4. Política de cancelamento/reembolso, suporte e prazo máximo de disponibilidade; revisão jurídica e fiscal.
 5. Hospedagem comercial e modelo de autorização a implantar; não lançar serviço apenas com proteção em JS.
