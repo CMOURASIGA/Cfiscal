@@ -21,6 +21,10 @@ Nesta modalidade, os XMLs, dados financeiros, simulações e relatórios permane
 ## 6. Pagamento, liberação e renovação
 O pagamento é processado pelo Mercado Pago em ambiente próprio. A licença só será ativada após confirmação de pagamento e aceite exigido pelo sistema. Situações de pagamento pendente, cancelado, estornado, contestado ou suspeito exigem análise e poderão suspender direitos conforme condições legais e informações prestadas. A política de arrependimento, cancelamento e reembolso, inclusive direitos do consumidor em contratação a distância, deve ser exibida integralmente antes da compra [PREENCHER APÓS REVISÃO JURÍDICA].
 
+### Atenção especial à venda online com acesso de sete dias
+
+**Pendência jurídica crítica antes da cobrança:** a duração comercial de sete dias coincide com o prazo de arrependimento previsto no art. 49 do Código de Defesa do Consumidor para contratações fora do estabelecimento, quando aplicável. A oferta deve informar o direito de arrependimento e estabelecer procedimento de cancelamento/reembolso de acordo com a legislação; não se presume renúncia automática por o cliente ter iniciado o uso digital. Submeter redação e fluxo ao jurídico antes de ativar cobranças.
+
 ## 7. Aceite e prova de concordância
 Ao marcar a opção específica e confirmar no sistema autenticado, o usuário aceita a versão identificada destes termos e reconhece os limites das simulações, o período de licença e as regras de guarda de dados. São registrados identificação da conta, versão e hash dos termos, data/hora do aceite e protocolo da operação, com controles de segurança. Uma cópia do comprovante é disponibilizada ao usuário. A existência de registro de aceite não é autorização genérica para marketing ou transferência de XMLs e dados financeiros.
 
