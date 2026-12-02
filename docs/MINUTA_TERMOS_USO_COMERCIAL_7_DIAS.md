@@ -7,7 +7,7 @@ Versão preliminar 0.1 - 02/12/2026 | STATUS: NÃO APROVADO PARA VENDA | REVISÃ
 O CFiscal é uma ferramenta de simulação informativa de cenários tributários e financeiros, formada por hipóteses, premissas fornecidas pelo cliente e regras identificadas pela versão e data de referência. Não é uma ferramenta oficial da Receita Federal do Brasil (RFB), não gera apuração tributária oficial, não valida integralmente XMLs e não substitui a atuação de profissional habilitado.
 
 ## 2. Licença temporária
-A compra dá direito ao acesso pessoal, não transferível, ao CFiscal pelo prazo de 7 dias corridos (168 horas), contado da liberação da licença segundo regras expressas na oferta. A compra avulsa NÃO produz renovação automática; nova utilização após o vencimento exige nova compra e aceite dos termos em vigor quando aplicável. Condições comerciais e limites de CNPJs/usuários constarão do checkout antes da confirmação. O usuário verá, na conta, data/hora de início e vencimento.
+A compra de **R$ 100,00** dá direito a **uma licença nominal e não transferível**, com consulta a **múltiplos CNPJs/empresas de análise** no mesmo navegador, pelo prazo de 7 dias corridos (168 horas), contado da liberação da licença segundo regras expressas na oferta. A compra avulsa NÃO produz renovação automática; nova utilização após o vencimento exige nova compra e aceite dos termos em vigor quando aplicável. A oferta inicial permite múltiplos CNPJs consultados por um único usuário licenciado; o usuário deve ter autorização legal para processar dados de terceiros. Não são concedidos automaticamente direitos sobre organizações de terceiros no Access. O usuário verá, na conta, data/hora de início e vencimento.
 
 ## 3. Regimes, legislação e limitação dos resultados
 As regras, alíquotas, layouts, classificações, interpretações, obrigações acessórias e prazos podem mudar por legislação, atos normativos e comunicações da Receita Federal ou outros órgãos competentes. Uma simulação válida na data da emissão pode ficar desatualizada. Exigimos que o usuário confira a versão e a competência de referência, a data da última atualização das regras e os parâmetros informados. Nenhum número apresentado constitui confirmação de tributo devido, enquadramento oficial, economia tributária garantida ou recomendação profissional para escolher um regime.
@@ -41,9 +41,9 @@ Botão: "Confirmar ciência e prosseguir para pagamento". Nunca habilitar com os
 Recibo de aceite: protocolo, pessoa, empresa, versão, hash SHA-256, data/hora UTC, ID da compra, status de arquivamento; PDF para usuário e cópia na pasta privada do Drive após integração.
 
 ## Registro comercial e jurídico
-- Preço e descrição exata do plano: [A DEFINIR]
+- Preço e descrição exata do plano: **R$100,00 por 168 horas, compra avulsa, múltiplos CNPJs em um navegador, 1 usuário nominal**
 - Prestadora, endereço, CNPJ e SAC: [A DEFINIR]
-- Validade e quantidade de CNPJs/usuários: [A DEFINIR]
+- Validade e quantidade de CNPJs/usuários: **7 dias, múltiplos CNPJs consultados, 1 usuário nominal; sem renovação automática**
 - Política de reembolso/arrependimento: [A DEFINIR]
 - Retenção de termos e identificação do controlador: [A DEFINIR]
 - URL da Política de Privacidade: [A DEFINIR]
