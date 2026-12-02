@@ -257,3 +257,44 @@ body:not(.sidebar-collapsed) #appMain{margin-left:228px}
     break-inside: avoid;
   }
 }
+
+/* RT-019: somente a tabela técnica rola na horizontal em telas estreitas. */
+#view-relatorios,
+#view-relatorios > .sheet,
+#fiscalReport {
+  min-width: 0;
+  max-width: 100%;
+}
+#fiscalReport .report-table-scroll {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  margin: 12px 0 16px;
+}
+#fiscalReport .report-table-scroll table {
+  min-width: 590px;
+  width: 100%;
+  table-layout: auto;
+}
+#fiscalReport .report-table-scroll:focus-visible {
+  outline: 2px solid #246ba1;
+  outline-offset: 2px;
+}
+@media print {
+  body.print-fiscal-report #fiscalReport .report-table-scroll {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+  body.print-fiscal-report #fiscalReport .report-table-scroll table {
+    min-width: 0 !important;
+    width: 100% !important;
+    table-layout: auto;
+  }
+}
