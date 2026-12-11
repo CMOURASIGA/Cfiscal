@@ -215,6 +215,7 @@
     if(endpoint==="/api/clientes"){
       const name=String(body.nome||"").trim(),cnpj=digit(body.cnpj);
       if(name.length<3||name.length>150||!/^[0-9]{14}$/.test(cnpj))throw Error("Informe nome e CNPJ válido.");
+      if(!window.CFiscalDemoExamples.some(x=>x.xml.includes("<CNPJ>"+cnpj+"</CNPJ>") && x.xml.includes("<xNome>"+name+"</xNome>")))throw Error("Demonstração pública: somente empresas fictícias dos exemplos.");
       if(db.clients.some(c=>c.cnpj===cnpj))throw Error("Já existe cliente com este CNPJ.");
       const entry={id:crypto.randomUUID().replaceAll("-",""),name,cnpj,active:true};
       const next=clone(db);next.clients.push(entry);save(next);
@@ -286,8 +287,11 @@
       triggerDownload(JSON.stringify({exportado_em:now(),...db,agenda_tasks:tasks},null,2),"CFiscal-backup-navegador.json");
     };
     const chooser=document.getElementById("browserRestoreFile");
-    document.getElementById("browserRestore").onclick=()=>chooser.click();
+    document.getElementById("browserRestore").disabled=true;
+    document.getElementById("browserRestore").title="Restauração de backups bloqueada na demo pública.";
+    chooser.disabled=true;
     chooser.onchange=async()=>{
+      notice("Restauração de backups indisponível na demonstração pública.");return;
       const file=chooser.files?.[0];chooser.value="";
       if(!file)return;
       if(file.size>4*1024*1024){notice("Backup maior que o limite de 4 MiB.");return;}
