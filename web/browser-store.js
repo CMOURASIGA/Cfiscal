@@ -198,7 +198,7 @@
         return {cliente:id||null,dados:record?.data||null,atualizado:record?.updated||null,
           situacao:"Estimativas informativas. Dados gravados exclusivamente no navegador."};
       }
-      if(endpoint==="/api/exemplos")return [];
+      if(endpoint==="/api/exemplos")return window.CFiscalDemoExamples.map(x=>({...x}));
       if(endpoint==="/api/notas")return notesList(url.searchParams.get("cliente")||"");
       if(endpoint==="/api/dashboard"){
         const period=url.searchParams.get("competencia")||"",perfil=url.searchParams.get("perfil")||"";
@@ -224,6 +224,7 @@
     if(endpoint==="/api/importar"){
       const id=String(body.cliente_id||"");
       if(!clientExists(id))throw Error("Selecione o cliente antes de importar.");
+      if(!window.CFiscalDemoExamples.some(x=>x.xml===body.xml))throw Error("Demo pública: somente XMLs sintéticos incorporados. Não utilize XML real.");
       const item=await parse(body.xml);
       if(db.clients.find(c=>c.id===id).cnpj!==item.cnpj)throw Error("CNPJ da nota diferente do cliente selecionado.");
       const existing=db.notes.find(n=>n.id===item.id);
@@ -316,7 +317,39 @@
     const pdf=document.getElementById("pdf");
     if(pdf){pdf.disabled=true;pdf.title="Disponível somente no CFiscal Python local.";pdf.textContent="DANFSe indisponível no navegador";}
     const demo=document.getElementById("demo");
-    if(demo){demo.disabled=true;demo.title="Use XMLs reais no computador ou instale a versão local para acessar exemplos.";demo.textContent="Exemplos disponíveis no Python local";}
+    if(demo){
+      demo.disabled=false;
+      demo.textContent="Carregar demonstração sintética";
+      demo.title="Cria duas empresas fictícias e três NFS-e de exemplo somente neste navegador.";
+      demo.onclick=async()=>{
+        demo.disabled=true;
+        try{
+          const examples=window.CFiscalDemoExamples;
+          const results=[];
+          for(const entry of examples){
+            const note=await parse(entry.xml);
+            let client=db.clients.find(c=>c.cnpj===note.cnpj);
+            if(!client){
+              const created=await api("/api/clientes","POST",{nome:note.company,cnpj:note.cnpj});
+              client=db.clients.find(c=>c.id===created.id);
+            }
+            const receipt=await api("/api/importar","POST",{xml:entry.xml,cliente_id:client.id});
+            results.push(receipt);
+          }
+          const first=db.clients.find(c=>c.cnpj==="00000000000191");
+          if(first)localStorage.setItem("cfiscal:active-client:v1",first.id);
+          location.hash="#notas";
+          location.reload();
+        }catch(error){notice("Demonstração não carregada: "+error.message);demo.disabled=false;}
+      };
+    }
+    const upload=document.getElementById("import"),chooser=document.getElementById("files");
+    if(upload){upload.disabled=true;upload.title="Importação de XML externo bloqueada na demonstração pública.";}
+    if(chooser)chooser.disabled=true;
+    const subtitle=document.querySelector(".sidebar-foot");
+    if(subtitle)subtitle.textContent="CFiscal • DEMONSTRAÇÃO SINTÉTICA • sem dados reais";
+    const header=document.querySelector(".workspace-heading span");
+    if(header)header.textContent="CFiscal · DEMONSTRAÇÃO com dados fictícios";
     if(window.CFiscalStoreError)notice(window.CFiscalStoreError);
     else notice("Armazenamento exclusivamente local. Faça backup antes de limpar o navegador ou mudar de dispositivo.");
   });
